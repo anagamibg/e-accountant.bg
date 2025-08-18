@@ -1,0 +1,582 @@
+@import 'tailwindcss';
+
+@import 'tw-animate-css';
+
+/* Self-hosted Onest weights locked via npm/package-lock.json (no build-time remote font fetches). */
+@import '@fontsource/onest/400.css';
+@import '@fontsource/onest/500.css';
+@import '@fontsource/onest/600.css';
+@import '@fontsource/onest/700.css';
+
+@source '../views';
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+
+/*
+ * The dark treatment follows the theme — and the landing page's ink band,
+ * which is a dark surface on a light page. Naming it here means every
+ * component that already knows how to be dark is dark inside that band,
+ * rather than each one growing a second set of classes for one section of
+ * one page. The band restates the colour tokens to match; see .band-ink.
+ */
+@custom-variant dark (&:is(.dark *, .band-ink *));
+
+@theme {
+    --font-sans:
+        'Onest', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
+        'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+
+    --color-brand: var(--brand);
+    --color-brand-foreground: var(--brand-foreground);
+
+    --color-positive: var(--positive);
+    --color-negative: var(--negative);
+
+    /*
+     * Two radii, not five: 8px for surfaces (cards, dialogs, popovers) and
+     * 4px for controls (buttons, inputs, menu items). The scale shadcn ships
+     * with steps every 2px, which reads as four slightly different corners on
+     * one screen rather than as a system.
+     */
+    --radius-xl: var(--radius);
+    --radius-lg: var(--radius);
+    --radius-md: calc(var(--radius) / 2);
+    --radius-sm: calc(var(--radius) / 2);
+
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+
+    --color-card: var(--card);
+    --color-card-foreground: var(--card-foreground);
+
+    --color-popover: var(--popover);
+    --color-popover-foreground: var(--popover-foreground);
+
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+
+    --color-secondary: var(--secondary);
+    --color-secondary-foreground: var(--secondary-foreground);
+
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+
+    --color-destructive: var(--destructive);
+    --color-destructive-foreground: var(--destructive-foreground);
+
+    --color-border: var(--border);
+    --color-input: var(--input);
+    --color-ring: var(--ring);
+
+    --color-chart-1: var(--chart-1);
+    --color-chart-2: var(--chart-2);
+    --color-chart-3: var(--chart-3);
+    --color-chart-4: var(--chart-4);
+    --color-chart-5: var(--chart-5);
+    --color-chart-6: var(--chart-6);
+    --color-chart-7: var(--chart-7);
+    --color-chart-8: var(--chart-8);
+
+    --color-sidebar: var(--sidebar);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-ring: var(--sidebar-ring);
+}
+
+:root {
+    /* Brand colour, stated as the exact hex from the brand guide. */
+    --brand: #1760d9;
+    --brand-foreground: #ffffff;
+
+    /*
+     * The working surface is tinted and the cards on it are white. White on
+     * white left every card outlined by a single hairline, which is what made
+     * a dashboard read as one flat sheet instead of a set of figures.
+     */
+    --background: oklch(0.974 0.005 258);
+    --foreground: oklch(0.21 0.02 258);
+    --card: oklch(1 0 0);
+    --card-foreground: oklch(0.21 0.02 258);
+    --popover: oklch(1 0 0);
+    --popover-foreground: oklch(0.21 0.02 258);
+    --primary: #1760d9;
+    --primary-foreground: #ffffff;
+    --secondary: oklch(0.968 0.008 258);
+    --secondary-foreground: oklch(0.32 0.03 258);
+    --muted: oklch(0.968 0.008 258);
+    --muted-foreground: oklch(0.502 0.026 258);
+    --accent: #e8f0fd;
+    --accent-foreground: #0f4bb0;
+    --destructive: oklch(0.577 0.245 27.325);
+    --destructive-foreground: oklch(0.577 0.245 27.325);
+    --border: oklch(0.893 0.014 258);
+    /* Darker than the border it is cut from: a field has to be findable on
+       a white card without being outlined in black. */
+    --input: oklch(0.845 0.018 258);
+    --ring: #1760d9;
+
+    --positive: oklch(0.58 0.14 158);
+    --negative: oklch(0.577 0.245 27.325);
+
+    /* Chart ramp: brand blue first, then distinguishable hues */
+    --chart-1: #1760d9;
+    --chart-2: oklch(0.68 0.13 196);
+    --chart-3: oklch(0.62 0.15 152);
+    --chart-4: oklch(0.76 0.15 78);
+    --chart-5: oklch(0.62 0.2 17);
+    --chart-6: oklch(0.55 0.19 305);
+    --chart-7: oklch(0.7 0.13 128);
+    --chart-8: oklch(0.6 0.13 232);
+
+    --radius: 0.5rem;
+    --sidebar: #f3f7fe;
+    --sidebar-foreground: oklch(0.21 0.02 258);
+    --sidebar-primary: #1760d9;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #dbe7fb;
+    --sidebar-accent-foreground: #0f4bb0;
+    --sidebar-border: oklch(0.897 0.017 258);
+    --sidebar-ring: #1760d9;
+}
+
+.dark {
+    --brand: #3d80ea;
+    --brand-foreground: #0d1526;
+
+    --background: oklch(0.162 0.014 258);
+    --foreground: oklch(0.975 0.004 258);
+    --card: oklch(0.202 0.016 258);
+    --card-foreground: oklch(0.975 0.004 258);
+    --popover: oklch(0.202 0.016 258);
+    --popover-foreground: oklch(0.975 0.004 258);
+    --primary: #3d80ea;
+    --primary-foreground: #0d1526;
+    --secondary: oklch(0.272 0.019 258);
+    --secondary-foreground: oklch(0.975 0.004 258);
+    --muted: oklch(0.272 0.019 258);
+    --muted-foreground: oklch(0.742 0.022 258);
+    --accent: oklch(0.302 0.045 260);
+    --accent-foreground: oklch(0.88 0.06 260);
+    --destructive: oklch(0.55 0.2 25.7);
+    --destructive-foreground: oklch(0.975 0.004 258);
+    --border: oklch(0.3 0.021 258);
+    --input: oklch(0.355 0.023 258);
+    --ring: #3d80ea;
+
+    --positive: oklch(0.7 0.14 158);
+    --negative: oklch(0.66 0.2 25.7);
+
+    --chart-1: #3d80ea;
+    --chart-2: oklch(0.74 0.12 196);
+    --chart-3: oklch(0.7 0.14 152);
+    --chart-4: oklch(0.81 0.14 78);
+    --chart-5: oklch(0.68 0.18 17);
+    --chart-6: oklch(0.66 0.17 305);
+    --chart-7: oklch(0.77 0.12 128);
+    --chart-8: oklch(0.68 0.12 232);
+
+    --sidebar: oklch(0.202 0.018 258);
+    --sidebar-foreground: oklch(0.975 0.004 258);
+    --sidebar-primary: #3d80ea;
+    --sidebar-primary-foreground: #0d1526;
+    --sidebar-accent: oklch(0.302 0.045 260);
+    --sidebar-accent-foreground: oklch(0.88 0.06 260);
+    --sidebar-border: oklch(0.285 0.02 258);
+    --sidebar-ring: #3d80ea;
+}
+
+/*
+ * Which hat you are wearing, in colour.
+ *
+ * The three areas share nearly every screen and differ entirely in what you
+ * may do there, so "as what am I acting" deserves an answer you can see
+ * without reading a word. The customer keeps the brand's blue, an accountant
+ * works in green, and administering the portal is drawn in graphite.
+ *
+ * What is tinted is the chrome — the sidebar, and for the superadmin the
+ * controls too. The figures themselves look the same to everyone reading
+ * them, and colour on top of figures already means something else: a status,
+ * a kind of document, a number that went the wrong way. That map lives in
+ * resources/js/lib/tone.ts and no area overrides it.
+ *
+ * The attribute sits on the root element, beside the light/dark class,
+ * because the sidebar is drawn in a portal on a phone and would otherwise be
+ * left out of the cascade.
+ */
+:root[data-area='accountant'] {
+    --sidebar: oklch(0.972 0.02 172);
+    --sidebar-primary: oklch(0.52 0.085 172);
+    --sidebar-primary-foreground: oklch(0.99 0.01 172);
+    --sidebar-accent: oklch(0.915 0.055 172);
+    --sidebar-accent-foreground: oklch(0.37 0.07 172);
+    --sidebar-border: oklch(0.9 0.028 172);
+    --sidebar-ring: oklch(0.52 0.085 172);
+}
+
+/*
+ * Administering the portal is not accounting work, so the superadmin area is
+ * drawn in graphite rather than in a hue: a dark rail and controls with the
+ * colour taken out of them. What keeps its colour there is what carries
+ * meaning — a status, a document type, a figure that went the wrong way.
+ */
+:root[data-area='superadmin'] {
+    --primary: oklch(0.31 0.008 258);
+    --primary-foreground: oklch(0.985 0.002 258);
+    --accent: oklch(0.932 0.003 258);
+    --accent-foreground: oklch(0.28 0.008 258);
+    --ring: oklch(0.45 0.008 258);
+
+    --sidebar: oklch(0.255 0.006 258);
+    --sidebar-foreground: oklch(0.968 0.003 258);
+    --sidebar-primary: oklch(0.93 0.004 258);
+    --sidebar-primary-foreground: oklch(0.24 0.008 258);
+    --sidebar-accent: oklch(0.345 0.008 258);
+    --sidebar-accent-foreground: oklch(0.975 0.003 258);
+    --sidebar-border: oklch(0.345 0.008 258);
+    --sidebar-ring: oklch(0.72 0.006 258);
+}
+
+/*
+ * The sidebar is the one dark surface on a light screen, so the two tokens
+ * it borrows from the page — the quiet text and the hairline — are restated
+ * inside it. They are scoped to the sidebar itself rather than to the root,
+ * which is also what carries them into the sheet a phone draws it in.
+ */
+:root[data-area='superadmin'] [data-slot='sidebar'] {
+    --muted-foreground: oklch(0.72 0.006 258);
+    --border: oklch(0.345 0.008 258);
+}
+
+/* Same weight as the light rules above, so these have to come after them. */
+.dark[data-area='accountant'] {
+    --sidebar: oklch(0.208 0.026 172);
+    --sidebar-primary: oklch(0.72 0.1 172);
+    --sidebar-primary-foreground: oklch(0.17 0.03 172);
+    --sidebar-accent: oklch(0.3 0.045 172);
+    --sidebar-accent-foreground: oklch(0.88 0.07 172);
+    --sidebar-border: oklch(0.29 0.03 172);
+    --sidebar-ring: oklch(0.72 0.1 172);
+}
+
+.dark[data-area='superadmin'] {
+    --primary: oklch(0.87 0.004 258);
+    --primary-foreground: oklch(0.2 0.006 258);
+    --accent: oklch(0.3 0.006 258);
+    --accent-foreground: oklch(0.96 0.003 258);
+    --ring: oklch(0.7 0.005 258);
+
+    --sidebar: oklch(0.172 0.004 258);
+    --sidebar-foreground: oklch(0.968 0.003 258);
+    --sidebar-primary: oklch(0.86 0.004 258);
+    --sidebar-primary-foreground: oklch(0.18 0.004 258);
+    --sidebar-accent: oklch(0.295 0.006 258);
+    --sidebar-accent-foreground: oklch(0.975 0.003 258);
+    --sidebar-border: oklch(0.275 0.005 258);
+    --sidebar-ring: oklch(0.7 0.005 258);
+}
+
+.dark[data-area='superadmin'] [data-slot='sidebar'] {
+    --muted-foreground: oklch(0.7 0.005 258);
+    --border: oklch(0.275 0.005 258);
+}
+
+@layer base {
+    * {
+        @apply border-border;
+    }
+
+    body {
+        @apply bg-background text-foreground;
+    }
+}
+
+@layer utilities {
+    .tabular {
+        font-variant-numeric: tabular-nums;
+        font-feature-settings: 'tnum';
+    }
+
+    /**
+     * A horizontal scrollbar that is there before it is used.
+     *
+     * A trackpad leaves the scrollbar hidden until something moves, which is
+     * after the reader has decided the table ends where it is cut off. Giving
+     * it a size of its own turns it back into the classic kind, which stays.
+     */
+    .scrollbar-x {
+        scrollbar-color: var(--border) transparent;
+    }
+
+    .scrollbar-x::-webkit-scrollbar {
+        height: 0.5rem;
+    }
+
+    .scrollbar-x::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    .scrollbar-x::-webkit-scrollbar-thumb {
+        background-color: var(--border);
+        border-radius: 9999px;
+    }
+
+    .scrollbar-x::-webkit-scrollbar-thumb:hover {
+        background-color: var(--muted-foreground);
+    }
+}
+
+/*
+ * The landing page's bands.
+ *
+ * The portal's own surfaces sit a hair apart on purpose — the working page
+ * is a tinted white and a card is white — which is right for a dashboard
+ * read a screen at a time and wrong for a page scrolled end to end: eight
+ * sections on two surfaces that close reads as one sheet with headings on
+ * it. So the landing page gets three surfaces of its own, far enough apart
+ * to be seen, and a section says where it begins by the ground it stands
+ * on.
+ *
+ * They are declared before the rest so a utility class in the markup —
+ * bg-card on a panel inside a band — still wins.
+ */
+@layer components {
+    /* The tinted band: where white cards are set, so they are cards. */
+    .band-tint {
+        background-color: oklch(0.951 0.011 258);
+    }
+
+    .dark .band-tint {
+        background-color: oklch(0.186 0.016 258);
+    }
+
+    /*
+     * The one dark band on a light page, and the page's only strong
+     * surface. It is spent on what the section is about: the part a reader
+     * is being asked to trust. One band, not four — a page that shouts in
+     * every section says nothing in any of them.
+     *
+     * It restates the colour tokens rather than repainting its contents,
+     * so a card, a hairline or a quiet line of text inside it is the same
+     * component it is everywhere else. The dark variant is taught to
+     * follow it at the top of this file, which is what carries the
+     * palette-scale classes — an emerald that is legible on white is not
+     * legible here — across with them.
+     */
+    .band-ink {
+        --background: oklch(0.243 0.032 262);
+        --foreground: oklch(0.972 0.006 258);
+        --card: oklch(0.295 0.034 262);
+        --card-foreground: oklch(0.972 0.006 258);
+        --popover: oklch(0.295 0.034 262);
+        --popover-foreground: oklch(0.972 0.006 258);
+        --muted: oklch(0.325 0.032 262);
+        --muted-foreground: oklch(0.775 0.024 258);
+        --border: oklch(0.378 0.033 262);
+        --input: oklch(0.42 0.033 262);
+        --primary: oklch(0.72 0.135 255);
+        --primary-foreground: oklch(0.19 0.032 262);
+        --accent: oklch(0.35 0.05 260);
+        --accent-foreground: oklch(0.9 0.06 260);
+        --secondary: oklch(0.345 0.032 262);
+        --secondary-foreground: oklch(0.972 0.006 258);
+        --positive: oklch(0.76 0.15 158);
+        --ring: oklch(0.72 0.135 255);
+
+        /*
+         * Restated as the names the utilities actually read.
+         *
+         * A utility compiles to var(--color-card), and --color-card is an
+         * alias declared on :root — so it resolves against :root's --card
+         * and is inherited already answered. Redefining --card further down
+         * the tree changes nothing a class can see, which is why the theme
+         * has always been switched at the root and why this band, which is
+         * not the root, has to say both halves.
+         */
+        --color-background: var(--background);
+        --color-foreground: var(--foreground);
+        --color-card: var(--card);
+        --color-card-foreground: var(--card-foreground);
+        --color-popover: var(--popover);
+        --color-popover-foreground: var(--popover-foreground);
+        --color-muted: var(--muted);
+        --color-muted-foreground: var(--muted-foreground);
+        --color-border: var(--border);
+        --color-input: var(--input);
+        --color-primary: var(--primary);
+        --color-primary-foreground: var(--primary-foreground);
+        --color-accent: var(--accent);
+        --color-accent-foreground: var(--accent-foreground);
+        --color-secondary: var(--secondary);
+        --color-secondary-foreground: var(--secondary-foreground);
+        --color-positive: var(--positive);
+        --color-ring: var(--ring);
+
+        background-color: var(--background);
+        color: var(--foreground);
+    }
+
+    .dark .band-ink {
+        --background: oklch(0.125 0.014 258);
+        --card: oklch(0.192 0.016 258);
+        --card-foreground: oklch(0.975 0.004 258);
+        --popover: oklch(0.192 0.016 258);
+        --popover-foreground: oklch(0.975 0.004 258);
+        --muted: oklch(0.255 0.018 258);
+        --muted-foreground: oklch(0.735 0.022 258);
+        --border: oklch(0.285 0.02 258);
+        --input: oklch(0.34 0.022 258);
+        --primary: #3d80ea;
+        --primary-foreground: #0d1526;
+        --secondary: oklch(0.272 0.019 258);
+        --positive: oklch(0.7 0.14 158);
+        --ring: #3d80ea;
+    }
+}
+
+/*
+ * The landing page, and only it.
+ *
+ * A section fades up once, the first time it is reached, and the hero's
+ * shapes drift. Anyone who has asked their system for less motion gets the
+ * page still and complete — which is also what happens before the script
+ * that sets data-shown has run.
+ */
+@layer utilities {
+    .reveal {
+        opacity: 0;
+        transform: translateY(14px);
+        transition:
+            opacity 0.6s ease-out,
+            transform 0.6s ease-out;
+    }
+
+    .reveal[data-shown='true'] {
+        opacity: 1;
+        transform: none;
+    }
+
+    /* A rail the reader pushes through; its scrollbar is noise. */
+    .scrollbar-none {
+        scrollbar-width: none;
+    }
+
+    .scrollbar-none::-webkit-scrollbar {
+        display: none;
+    }
+
+    /*
+     * The demo on the landing page: a screen arriving, a bar growing into
+     * place, and the countdown on the menu item the demo is about to leave.
+     */
+    .screen-in {
+        animation: screen-in 0.38s ease-out both;
+    }
+
+    .screen-in .row {
+        animation: screen-in 0.4s ease-out both;
+    }
+
+    .screen-in .bar {
+        animation: bar-in 0.5s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+        transform-origin: bottom;
+    }
+
+    @keyframes screen-in {
+        from {
+            opacity: 0;
+            transform: translateY(6px);
+        }
+
+        to {
+            opacity: 1;
+            transform: none;
+        }
+    }
+
+    @keyframes bar-in {
+        from {
+            transform: scaleY(0.05);
+            opacity: 0.4;
+        }
+
+        to {
+            transform: none;
+            opacity: 1;
+        }
+    }
+
+    @keyframes demo-progress {
+        from {
+            width: 0;
+        }
+
+        to {
+            width: calc(100% - 1.25rem);
+        }
+    }
+
+    .drift {
+        animation: drift 9s ease-in-out infinite;
+    }
+
+    .drift-slow {
+        animation: drift 13s ease-in-out infinite;
+    }
+
+    @keyframes drift {
+        0%,
+        100% {
+            transform: translateY(0);
+        }
+
+        50% {
+            transform: translateY(-12px);
+        }
+    }
+
+    /*
+     * The grid the hero sits on. Drawn with gradients rather than an image,
+     * so it costs nothing to send and stays sharp at any density.
+     */
+    .grid-backdrop {
+        background-image:
+            linear-gradient(
+                to right,
+                color-mix(in oklab, var(--foreground) 7%, transparent) 1px,
+                transparent 1px
+            ),
+            linear-gradient(
+                to bottom,
+                color-mix(in oklab, var(--foreground) 7%, transparent) 1px,
+                transparent 1px
+            );
+        background-size: 56px 56px;
+        mask-image: radial-gradient(
+            ellipse 70% 60% at 50% 30%,
+            #000 20%,
+            transparent 78%
+        );
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .reveal {
+        opacity: 1;
+        transform: none;
+        transition: none;
+    }
+
+    .drift,
+    .drift-slow,
+    .screen-in,
+    .screen-in .row,
+    .screen-in .bar {
+        animation: none;
+    }
+}
