@@ -1,0 +1,58 @@
+# =============================================================================
+# Document root .htaccess for OpenLiteSpeed on sPanel.
+#
+# Copy to ~/e-accountant.bg/.htaccess.
+#
+# Laravel's stock public/.htaccess wraps everything in <IfModule mod_rewrite.c>,
+# which OpenLiteSpeed skips: it implements rewriting natively and does not
+# answer to that module name. The rules below are the same, without the guard.
+#
+# The application lives outside the document root, so sensitive code and data
+# stay unreachable even if rewrite rules are skipped. As defence in depth — and
+# because .user.ini sits in the document root for LSPHP — the rules below also
+# deny dotfiles, *.ini, *.log and storage/ with 404 (OpenLiteSpeed supports
+# mod_rewrite rather than mod_alias).
+# =============================================================================
+
+Options -Indexes
+
+RewriteEngine On
+
+# Handle Authorization Header
+RewriteCond %{HTTP:Authorization} .
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+# Handle X-XSRF-Token Header
+RewriteCond %{HTTP:x-xsrf-token} .
+RewriteRule .* - [E=HTTP_X_XSRF_TOKEN:%{HTTP:X-XSRF-Token}]
+
+# Block dotfiles (.git, .env, .user.ini, etc.), INI/log files and storage/
+# before any static file or trailing-slash redirect is evaluated. Allow
+# Let's Encrypt ACME HTTP-01 challenge tokens under /.well-known/acme-challenge/.
+RewriteCond %{REQUEST_URI} !^/\.well-known/acme-challenge/[A-Za-z0-9_-]+$
+RewriteRule (^|/)\. - [R=404,L]
+RewriteRule \.(ini|log)$ - [R=404,L,NC]
+RewriteRule ^/?storage(/|$) - [R=404,L,NC]
+
+# Force HTTPS on direct plain-HTTP requests to the canonical host while
+# preserving Let's Encrypt HTTP-01 challenges and avoiding redirect loops
+# behind Cloudflare / reverse proxies forwarding X-Forwarded-Proto: https.
+# Once verified on the VPS that OpenLiteSpeed terminates TLS directly under
+# Cloudflare Full (strict) with HTTPS=on, the X-Forwarded-Proto line can be
+# dropped for even stricter direct-port-80 enforcement.
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !^https$ [NC]
+RewriteCond %{HTTP_HOST} ^e-accountant\.bg(:80)?$ [NC]
+RewriteCond %{REQUEST_URI} !^/\.well-known/acme-challenge/[A-Za-z0-9_-]+$
+RewriteRule ^ https://e-accountant.bg%{REQUEST_URI} [R=301,L]
+
+# Redirect trailing slashes if not a folder (reject leading // or /\ so
+# the redirect target can never become protocol-relative).
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_URI} ^/([^/\\].*)/$
+RewriteRule ^ /%1 [L,R=301]
+
+# Send requests to the front controller
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^ index.php [L]
